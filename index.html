@@ -154,6 +154,54 @@ button:disabled{opacity:.55;cursor:default}
 [hidden]{display:none!important}
 @media(max-width:820px){form{flex:1 1 100%}.bar{position:static}.end{margin-left:0}.seg{overflow-x:auto}.set{max-width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.money{border-radius:14px;background:var(--bg);font-size:14px}
+.money summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 14px}
+.money summary::-webkit-details-marker{display:none}
+.money summary span{color:var(--dim);font-size:13px}
+.money summary span::after{content:' ▾'}
+.money[open] summary span::after{content:' ▴'}
+.money b::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px;background:currentColor}
+.money.ok b,.mny.ok{color:#a8e07a}.money.risk b,.mny.risk{color:#ffc46b}.money.no b,.mny.no{color:#ff7b6e}
+.money ul,.verdictBox ul{margin:0;padding:0 14px 12px;list-style:none;display:grid;gap:8px}
+.money li,.verdictBox li{color:var(--dim);line-height:1.4;padding-left:16px;position:relative}
+.money li::before,.verdictBox li::before{content:'';position:absolute;left:0;top:.5em;width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.money li.s3::before,.verdictBox li.s3::before{background:#ff7b6e}.money li.s2::before,.verdictBox li.s2::before{background:#ffc46b}.money li.s0::before{background:#a8e07a}
+.money li i{font-style:normal;font-weight:700;color:var(--ink);margin-right:6px}
+.mny{display:block;font-size:12.5px;font-weight:600;margin-top:2px}
+#money{padding-bottom:80px}
+#money .sub{max-width:72ch}
+.moneyGrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 40px;align-items:start}
+form.checker{display:block;flex:none}
+form.checker input{flex:none;height:auto;width:auto;padding:0;border:0;border-radius:0;background:none;margin:3px 0 0;font-size:15px}
+.q label{align-items:flex-start!important}
+.checker h2,.sect{font-size:24px;letter-spacing:-.02em;margin:0 0 10px}
+.sect{margin-top:48px}
+.q{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
+.q legend{font-weight:700;padding:0;margin-bottom:8px;float:left;width:100%}
+.q label{display:flex;gap:10px;align-items:baseline;padding:5px 0;color:var(--dim);cursor:pointer;clear:both}
+.q label:has(:checked){color:var(--ink)}
+.q input{accent-color:var(--hot);flex:none}
+.q textarea{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--lift);color:var(--ink);font:inherit;padding:10px 12px;resize:vertical;clear:both;display:block}
+.side{position:sticky;top:16px;display:grid;gap:16px}
+.verdictBox{border-radius:18px;background:var(--lift);padding:18px 18px 6px}
+.verdictBox b{font-size:24px;letter-spacing:-.02em;display:block}
+.verdictBox p{color:var(--dim);margin:6px 0 14px}
+.verdictBox ul{padding:0 0 14px}
+.verdictBox.ok b{color:#a8e07a}.verdictBox.risk b{color:#ffc46b}.verdictBox.no b{color:#ff7b6e}
+.tally{border-radius:18px;background:var(--lift);padding:14px 18px}
+.tally h3{margin:0 0 4px;font-size:15px}.tally p{margin:0;color:var(--dim)}.tally b{color:var(--ink)}
+.policies{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.policy{background:var(--lift);border-radius:18px;padding:16px 18px}
+.policy h3{margin:0 0 8px;font-size:17px}
+.policy ul{margin:0 0 12px;padding-left:18px;color:var(--dim);font-size:14px;display:grid;gap:6px}
+.policy a{font-size:14px;font-weight:600;text-decoration:underline;text-decoration-color:var(--hot);text-underline-offset:3px}
+.claims{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin-bottom:28px}
+.claim{background:var(--lift);border-radius:18px;padding:16px 18px}
+.claim b{display:block;margin:10px 0 4px;line-height:1.35}.claim p{margin:0;color:var(--dim);font-size:14px}
+.pill{display:inline-block;padding:4px 10px;border-radius:9px;font-size:12.5px;font-weight:700;background:var(--lift2)}
+.pill.ok{color:#a8e07a}.pill.risk{color:#ffc46b}.pill.no{color:#ff7b6e}
+.deep .checks.mon li{align-items:baseline}
+@media(max-width:900px){.moneyGrid{grid-template-columns:1fr}.side{position:static}}
 #form,#askAll,.claude:has(button){display:none!important}
 [hidden]{display:none!important}
 </style>
@@ -170,9 +218,10 @@ button:disabled{opacity:.55;cursor:default}
   <div class="scan" id="scan" role="status" hidden><p><b id="phase"></b><span id="count"></span></p><div class="track"><i id="fill"></i></div></div>
   <p class="scan error" id="error" role="alert" hidden></p>
   <p class="scan error" id="judgeError" role="alert" hidden></p>
-  <div class="tabs" role="tablist"><button role="tab" id="tab-plan" data-tab="plan">What to make</button><button role="tab" id="tab-ideas" data-tab="ideas">Proven ideas</button><button role="tab" id="tab-channels" data-tab="channels">Channels</button></div>
+  <div class="tabs" role="tablist"><button role="tab" id="tab-plan" data-tab="plan">What to make</button><button role="tab" id="tab-ideas" data-tab="ideas">Proven ideas</button><button role="tab" id="tab-channels" data-tab="channels">Channels</button><button role="tab" id="tab-money" data-tab="money">Monetization</button></div>
   <section id="plan" role="tabpanel" aria-labelledby="tab-plan" hidden></section>
   <section id="ideas" role="tabpanel" aria-labelledby="tab-ideas" hidden></section>
+  <section id="money" role="tabpanel" aria-labelledby="tab-money" hidden></section>
   <div id="heads"><h1 id="title">Loading…</h1>
   <p class="sub" id="sub"></p>
   <div class="niches" id="niches" aria-label="Niches"></div></div>
@@ -190,7 +239,7 @@ const short = n => n >= 1e9 ? (n/1e9).toFixed(1)+'B' : n >= 1e8 ? Math.floor(n/1
 const load = (k, d) => { try { return JSON.parse(localStorage[k]) ?? d } catch { return d } };
 const keep = (k, v) => localStorage[k] = JSON.stringify(v);
 
-const DEFAULTS = {views: 1e6, age: 180, face: 'faceless', claude: 'any', sort: 'week', show: 'all'};
+const DEFAULTS = {views: 1e6, age: 180, face: 'faceless', claude: 'any', money: 'any', sort: 'week', show: 'all'};
 const f = {...DEFAULTS, ...load('filters2', {}), niche: ''};
 let tab = load('tab', 'plan'), format = '', formats = [], planDrawn = '';
 const saved = new Set(load('saved', [])), gone = new Set(load('hidden', []));
@@ -202,6 +251,7 @@ const CONTROLS = [
   ['age', 'Started', [[7,'7 days'],[30,'30 days'],[90,'90 days'],[180,'6 months']]],
   ['face', '', [['faceless','Faceless'],['some','Some people'],['any','Anyone']]],
   ['claude', 'Claude can animate', [['any','Any'],['yes','Fully'],['partly','At least partly']]],
+  ['money', 'Monetizable', [['any','Any'],['notno','Hide unlikely'],['ok','Likely only']]],
   ['show', '', [['all','All'],['saved','Saved'],['hidden','Hidden']]],
 ];
 const SORTS = {week: ['Most views', c => -c.week], age: ['Newest', c => c.age],
@@ -214,13 +264,272 @@ const VERDICT = {yes: 'Claude can animate this', partly: 'Claude can animate par
 const animates = c => f.claude === 'any' || c.claude?.verdict === 'yes' || (f.claude === 'partly' && c.claude?.verdict === 'partly');
 
 const passes = c => (f.show === 'hidden' ? gone.has(c.id) : !gone.has(c.id)) && (
-  f.show !== 'all' ? f.show === 'hidden' || saved.has(c.id) : c.week >= f.views && c.age <= f.age && face(c)[1] <= LIMIT[f.face] && animates(c)) && (!format || formatOf(c) === format);
+  f.show !== 'all' ? f.show === 'hidden' || saved.has(c.id) : c.week >= f.views && c.age <= f.age && face(c)[1] <= LIMIT[f.face] && animates(c) && moneyPasses(c)) && (!format || formatOf(c) === format);
 
 function verdict(c) {
   if (state.judging?.includes(c.id)) return `<div class="claude"><b>Claude is looking at the frames…</b></div>`;
   const v = c.claude;
   if (!v) return `<div class="claude"><button data-ask="${c.id}" ${state.judging?.length ? 'disabled' : ''}>Can Claude animate this?</button></div>`;
   return `<div class="claude ${esc(v.verdict)}"><b>${VERDICT[v.verdict] || ''}</b><p>${esc(v.reason)}</p>${v.how ? `<p class="how">Build it with: ${esc(v.how)}</p>` : ''}</div>`;
+}
+
+// ---------- monetization ----------
+// A rough check against YouTube's monetization policies (YPP channel policies, reused and inauthentic content,
+// advertiser-friendly guidelines, AI disclosure, Shorts rules), read in December 2026. It only sees titles,
+// the niche and a note on what the frames look like, so it flags risks; YouTube's reviewers decide.
+const MONEY = {ok: 'Likely monetizable', risk: 'Monetization risk', no: 'Likely not monetizable'};
+const RULE = {reused: 'Reused content', inauth: 'Inauthentic content', ads: 'Advertiser-friendly', off: 'Unsatisfying content',
+  ai: 'AI content', kids: 'Kids content', copy: 'Copyright', music: 'Music', meta: 'Titles', good: 'Original'};
+const TITLE_RULES = [
+  [3, 'ads', /\bf+u+c+k|\bf\*+ck|\bmotherf|\bbitch|\bn[i1]gg/i, 'Strong swearing in a title or thumbnail gets no ads.'],
+  [2, 'ads', /\bshit\b|\bwtf\b|\bpiss/i, 'Moderate swearing in a title or thumbnail limits ads. It is fine inside the video.'],
+  [2, 'ads', /\b(murder\w*|gore|stab\w*|beheaded|massacre|dead body|corpse|suicide|blood(y|bath)?)\b/i, 'Violent or graphic words in titles limit ads. Keep it non-graphic, and never in the first seconds or the thumbnail.'],
+  [2, 'ads', /\b(sexy|nsfw|18\+|onlyfans|thirst ?trap|bikini|nude|naked|hot girls?|twerk\w*)\b/i, 'Sexual titles or thumbnails limit ads or remove them.'],
+  [2, 'ads', /\b(weed|cocaine|meth|drunk|vap(e|ing)|xanax|stoned)\b/i, 'Drug or alcohol focus limits ads, and promoting it removes them.'],
+  [1, 'ads', /\b(gun|rifle|ak-?47|ar-?15|pistol|glock|shotgun)\b/i, 'Guns used safely are fine. Modifying guns or promoting sellers gets no ads.'],
+  [2, 'off', /\b(abandoned|starving|tortur\w*|poor (dog|cat|puppy|kitten|baby)|crying (dog|cat|puppy|kitten|baby))\b/i, 'Animals or people in distress again and again counts as unsatisfying content and can cost the whole channel its monetization.'],
+  [2, 'ads', /\b(gaza|israel|hamas|ukraine|russia|war in)\b/i, 'Live wars and tragedies used for views get no ads (sensitive events).'],
+  [1, 'off', /\b(rip|passed away|is dead|death of|died)\b/i, 'Realistic fake deaths or disasters are not allowed. Real tragedies must not be exploited for views.'],
+  [2, 'copy', /\b(elsa|spider-?man|peppa|paw patrol|skibidi|huggy|baby shark|cocomelon|sonic|mario|pikachu|pok[eé]mon|bluey|mickey|minions?|batman|hulk|venom|joker|squid game)\b/i, 'Famous characters you don’t own can bring copyright claims, and kids rules ban “strange use of children’s characters”.'],
+  [1, 'ai', /\b(doctor|cure[sd]?|remed(y|ies)|diagnos\w*|invest\w*|crypto|bitcoin|stock market|lawyer|legal advice|weight loss)\b/i, 'An AI host giving health, money or legal advice as if they were an expert can’t be monetized. Use your own voice or a real expert.'],
+  [2, 'reused', /\b(compilation|reupload\w*|full (movie|episode)|credits?:|via @|tiktok|#fyp|#edits?\b|clips?\b)/i, 'Words like compilation, clip or credit suggest other people’s footage. Compilations with nothing original added earn nothing.'],
+  [3, 'music', /\b(sped ?up|slowed|reverb|nightcore)\b/i, 'Songs that are only sped up, slowed or pitched are reused content.'],
+];
+const NICHE_RULES = {
+  'Movies, TV & recaps': [2, 'reused', 'Clips from films and TV are reused content unless you add real commentary, analysis or your own story. Unedited clips don’t count for Shorts revenue.'],
+  'Football & sports edits': [2, 'reused', 'Edits of broadcast sport are reused content and get copyright claims. Explaining the play in your own voice is what makes it allowed.'],
+  'Caught on camera & fails': [2, 'reused', 'These are usually other people’s clips. Compilations with no original content added earn nothing from Shorts.'],
+  'Music, lyrics & dance': [2, 'music', 'Songs by other artists can’t earn money for you, even with their permission.'],
+  'Memes & POV': [1, 'reused', 'Fine if you make the memes. Reposting other people’s memes is reused content.'],
+  'History & war': [1, 'ads', 'War footage and graphic descriptions limit ads. Keep it educational and non-graphic.'],
+  'Scary & mystery': [1, 'off', 'Content made only to shock gets no ads. It needs a real story.'],
+  'Roblox': [1, 'kids', 'Young audience: if set as made for kids, ads pay less and the kids quality rules apply. Don’t use Roblox’s name or logo as your own.'],
+  'Health & body animation': [1, 'ai', 'Health claims must be correct. An AI “doctor” giving advice can’t be monetized.'],
+  'Money & luxury': [1, 'ai', 'An AI persona giving money or investment advice can’t be monetized.'],
+  'Superheroes': [2, 'copy', 'Superheroes belong to Marvel, DC and others. Expect copyright claims unless it’s clearly commentary or parody.'],
+};
+const words = t => t.toLowerCase().replace(/#\S+/g, ' ').replace(/[^\p{L}\s]/gu, ' ').replace(/\b(part|pt|ep|episode|day|shorts)\b/g, ' ').split(/\s+/).filter(w => w.length > 2);
+// How alike the titles are: 1 = the same title every time.
+function sameness(titles) {
+  if (titles.length < 3) return 0;
+  const sets = titles.map(t => new Set(words(t)));
+  let total = 0, n = 0;
+  for (let i = 0; i < sets.length; i++) for (let j = i + 1; j < sets.length; j++) {
+    const a = sets[i], b = sets[j], both = [...a].filter(w => b.has(w)).length, any = new Set([...a, ...b]).size;
+    total += any ? both / any : 1; n++;
+  }
+  return total / n;
+}
+function scanText(text, flags) {
+  for (const [sev, rule, rx, why] of TITLE_RULES) if (rx.test(text)) flags.push([sev, rule, why]);
+}
+function levelOf(flags) {
+  const top = Math.max(0, ...flags.map(x => x[0])), risks = flags.filter(x => x[0] === 2).length;
+  return top >= 3 || risks >= 3 ? 'no' : top === 2 ? 'risk' : 'ok';
+}
+function money(c) {
+  if (c._m) return c._m;
+  const flags = [], seen = new Set();
+  const vids = [...(c.top || []), ...(c.best || [])].filter(v => !seen.has(v.id) && seen.add(v.id));
+  const titles = vids.map(v => v.title || ''), reason = c.claude?.reason || '', verdict = c.claude?.verdict;
+  // What the frames look like.
+  if (/edited clips|clips of (other|real)|ranked clips|captioned clips|real animal rescue footage|recorded game scenes mixed|clips of recorded/i.test(reason))
+    flags.push([3, 'reused', 'The frames look like clips of other people’s videos, films or sport. That is reused content: no money unless you add real commentary or a new story, even with permission.']);
+  else if (/recorded gameplay/i.test(reason))
+    flags.push([1, 'reused', 'Gameplay is fine when it’s your own play. Reposting other players’ gameplay is reused content.']);
+  else if (/filmed hands|filmed close-ups|filmed dance/i.test(reason))
+    flags.push([1, 'reused', 'Filmed footage is fine if you filmed it. Downloaded footage is reused content.']);
+  else if (/lifelike video/i.test(reason))
+    flags.push([2, 'ai', 'Lifelike video: if it’s someone else’s clip it’s reused content; if it’s AI-made and looks real, you must tick the AI disclosure box.']);
+  else if (/real footage|footage of real|film clips|scenic footage|photos (and videos )?of real/i.test(reason))
+    flags.push([2, 'reused', 'Uses real footage. Fine if you filmed it. If it comes from other creators, TikTok or TV, it’s reused content.']);
+  if (/belongs to/i.test(reason)) flags.push([2, 'copy', 'Uses characters owned by someone else, so expect copyright claims.']);
+  if ((verdict === 'yes' || verdict === 'partly') && !flags.some(x => x[1] === 'reused' || x[1] === 'ai')) flags.push([0, 'good', 'Original animation you make yourself, so the reused content rule isn’t a problem.']);
+  const niche = NICHE_RULES[c.niche];
+  if (niche && !(niche[1] === 'reused' && flags.some(x => x[1] === 'reused' && x[0] >= 2))) flags.push(niche);
+  scanText(titles.join(' \n '), flags);
+  // Titles that are nearly the same every time look mass-produced.
+  const same = sameness(titles);
+  const series = titles.filter(t => /\b(part|pt|ep|episode|day)\.? ?#?\d/i.test(t)).length > titles.length / 2;
+  if (same >= .75 && series) flags.push([1, 'inauth', 'A numbered series with the same title. Allowed when every episode has its own storyline, not the same situation and outcome.']);
+  else if (same >= .75) flags.push([2, 'inauth', 'Titles are nearly the same every time. Videos that feel interchangeable count as inauthentic (mass-produced) content.']);
+  else if (same >= .5) flags.push([1, 'inauth', 'Titles follow one template. That’s fine only if each video’s story, outcome and twist really change.']);
+  if (titles.length && titles.filter(t => words(t.replace(/#\S+/g, '')).length < 2).length > titles.length / 2)
+    flags.push([1, 'meta', 'Titles are mostly hashtags. That often goes with reuploads, and keyword stuffing counts against you.']);
+  if (!flags.length) flags.push([0, 'good', 'No warning signs in the titles, niche or visuals. Still check who made the footage.']);
+  flags.sort((a, b) => b[0] - a[0]);
+  return c._m = {level: levelOf(flags), flags};
+}
+const moneyPasses = c => f.money === 'any' || (f.money === 'ok' ? money(c).level === 'ok' : money(c).level !== 'no');
+function moneyBox(c) {
+  const m = money(c), warn = m.flags.filter(x => x[0]).length;
+  return `<details class="money ${m.level}"><summary><b>${MONEY[m.level]}</b><span>${warn ? warn + (warn === 1 ? ' thing to check' : ' things to check') : 'Why'}</span></summary><ul>${
+    m.flags.map(([sev, rule, why]) => `<li class="s${sev}"><i>${RULE[rule]}</i>${esc(why)}</li>`).join('')}</ul></details>`;
+}
+
+// What each format means for monetization.
+const FORMAT_MONEY = {
+  stick: ['ok', ['Original drawn animation, so no reused content problem.', 'The real risk is inauthentic content: the same three characters, danger and winner every time. Change the danger, the winner and the lesson.', 'Text only with no voice is allowed when each Short has its own story. Your own voice makes it safer.']],
+  sides: ['ok', ['Original scenes you write yourself.', 'Don’t reuse one two-panel template with only the caption changed.', 'Keep anger and punishment non-graphic, so ads stay on.']],
+  pixel: ['ok', ['Original pixel art.', 'Change the ending: the same “left out, then loved” outcome every time looks repetitive.', 'If you set it as made for kids, ads pay less and the kids quality rules apply.']],
+  sims: ['risk', ['Original visuals, but this is the format the inauthentic content rule hits most: templates with only a number changed.', 'Each video needs its own question and answer. On-screen explanation or your voice adds the educational value YouTube asks for.']],
+  builds: ['ok', ['Original 3D builds.', 'Skip traps and stunts a child could copy: harmful acts limit ads.', 'Your own voice or a real voice actor. With an AI voice, write the script yourself.']],
+  blocky: ['risk', ['Don’t use Roblox’s name, logo or items as your own.', 'A young audience means made for kids: lower ad pay, and stories must not look mass-produced.', 'Every episode needs its own storyline, not the same situation with the same outcome.']],
+  bite: ['ok', ['Original rig animation.', 'Get force numbers from real sources: made-up “educational” claims count against you.', 'No blood or suffering animals, so ads stay on.']],
+  facts: ['ok', ['Original animation.', 'Facts must be correct and checked.', 'An AI voice reading your own script is allowed. Reading text from websites you didn’t write is reused content.']],
+  maps: ['ok', ['Original maps you animate.', 'Stay away from live wars and disputed borders: sensitive events get no ads.', 'Write your own script instead of reading Wikipedia aloud.']],
+  whatif: ['ok', ['Original experiments.', 'If realistic AI scenes show real places or disasters, tick the AI disclosure box.', 'Don’t end on shock alone. Give each one a real answer.']],
+};
+const formatMoney = x => FORMAT_MONEY[x.key] || ['risk', ['Not reviewed yet. Check it in the Monetization tab before you start.']];
+
+// ---------- monetization tab ----------
+const Q = [
+  ['src', 'Where does the footage come from?', [
+    ['own', 'I made it (animation, my filming, my own gameplay)', 0, ''],
+    ['mix', 'Mostly mine, with some clips from others', 1, 'Short clips from others are fine when they support your own commentary or story.'],
+    ['others', 'Mostly other people’s videos (TikTok, YouTube, TV, Reddit)', 2, 'Other people’s footage is reused content unless you change it a lot. Permission from the creator doesn’t change that.']]],
+  ['add', 'If you use other people’s clips, what do you add?', [
+    ['na', 'I don’t use other people’s clips', 0, ''],
+    ['story', 'Real commentary, analysis or a new story that changes the meaning', 0, ''],
+    ['react', 'A reaction in my own voice', 1, 'Reactions count only with real opinions. Lines like “you won’t believe this” on every video are templated and get flagged.'],
+    ['light', 'Captions, music, zoom, flip, speed or a split screen only', 3, 'Small technical edits are not significant changes. This is reused content and won’t be monetized.'],
+    ['none', 'Nothing, I repost them', 3, 'Reposting is reused content. It won’t be monetized and can cost the whole channel.']]],
+  ['voice', 'Who does the talking?', [
+    ['me', 'Me, in my own voice', 0, ''],
+    ['actor', 'A real voice actor reading my script', 0, ''],
+    ['aiown', 'An AI voice reading a script I wrote', 1, 'Allowed. But generic AI narration on templated scripts is what reviewers flag, so the script must feel personal.'],
+    ['airead', 'An AI voice reading text I didn’t write (articles, Reddit posts)', 3, 'Readings of material you didn’t create are reused content.'],
+    ['silent', 'No voice', 0, '']]],
+  ['vary', 'Compared with your last 10 videos, this one is…', [
+    ['diff', 'Clearly different: new story, topic or outcome', 0, ''],
+    ['tmpl', 'Same template, new story and new ending', 1, 'Same intro, look and series are fine as long as each video’s substance changes.'],
+    ['same', 'Almost the same, with only a few words or numbers changed', 3, 'Interchangeable videos are inauthentic (mass-produced) content. The whole channel can lose monetization.']]],
+  ['ai', 'Is any of it AI-generated?', [
+    ['no', 'No', 0, ''],
+    ['style', 'Yes, but clearly not real (cartoon, fantasy, animation)', 0, ''],
+    ['real', 'Yes, and it looks real (real people, places or events)', 1, 'Tick “Altered or synthetic content” when you upload. Disclosing doesn’t lower views or earnings; hiding it can get you removed from YPP.'],
+    ['fake', 'It shows realistic fake news, deaths or disasters', 3, 'Deceptive realistic visuals, like a fake celebrity death or disaster, are not allowed.']]],
+  ['music', 'Music?', [
+    ['none', 'None, my own, or YouTube’s Audio Library', 0, ''],
+    ['lib', 'A song from the Shorts music library', 0, 'Fine. YouTube splits that Short’s revenue with the music, and you still keep 45% of your share.'],
+    ['outside', 'A popular song from somewhere else', 2, 'Expect a copyright claim. Claimed Shorts longer than one minute are blocked.'],
+    ['sped', 'A song I only sped up, slowed or pitched', 3, 'Songs only changed in speed or pitch are reused content.']]],
+  ['kids', 'Is it made for kids?', [
+    ['no', 'No', 0, ''],
+    ['yes', 'Yes', 1, 'Made-for-kids videos get fewer ad types and pay less. Avoid mass-produced stories, fake “educational” claims and odd use of children’s characters.']]],
+];
+const TOPICS = [
+  ['advice', 'Health, money or legal advice', 2, 'With an AI host acting as the expert, it can’t be monetized. In your own voice, keep it accurate and sourced.'],
+  ['violence', 'Violence, injuries or dead bodies', 2, 'Non-graphic and educational keeps ads. Graphic or in the first seconds or thumbnail gets limited or no ads.'],
+  ['sexual', 'Sexual themes or revealing outfits', 2, 'Sexual titles or thumbnails limit ads; sexual acts or nudity get none.'],
+  ['shock', 'Shock value, animals or people in distress', 2, 'Made only to shock, or distress used again and again, counts as unsatisfying content.'],
+  ['tragedy', 'A real tragedy or war in the news', 2, 'Using tragedies or event names for views gets no ads.'],
+  ['drugs', 'Drugs, alcohol or tobacco', 2, 'Promoting them gets no ads. Educational mentions are fine.'],
+  ['guns', 'Guns', 1, 'Safe use is fine. Modifications or promoting sellers get no ads.'],
+  ['swear', 'Swearing', 1, 'Fine in the video. In the title or thumbnail it limits ads, and strong swearing removes them.'],
+  ['chars', 'Famous characters, logos or brands I don’t own', 2, 'Copyright claims, and kids rules ban strange use of children’s characters.'],
+];
+const ck = {src: 'own', add: 'na', voice: 'me', vary: 'diff', ai: 'no', music: 'none', kids: 'no', topics: [], text: ''};
+function checkResult() {
+  const flags = [];
+  for (const [key, , opts] of Q) { const o = opts.find(x => x[0] === ck[key]); if (o && o[3]) flags.push([o[2], key, o[3]]); }
+  for (const [key, , sev, why] of TOPICS) if (ck.topics.includes(key)) flags.push([sev, key, why]);
+  if (ck.src === 'others' && ck.add === 'na') flags.push([3, 'add', 'You said the footage is mostly other people’s, so say what you add to it.']);
+  const t = []; scanText(ck.text, t); flags.push(...t.map(x => [x[0], 'title', x[2]]));
+  if (ck.text && sameness(ck.text.split('\n').filter(s => s.trim())) >= .75) flags.push([2, 'title', 'These titles are nearly the same. Videos that feel interchangeable count as inauthentic content.']);
+  flags.sort((a, b) => b[0] - a[0]);
+  return {level: levelOf(flags.map(x => [x[0]])), flags};
+}
+function drawCheck() {
+  const r = checkResult(), box = $('checkResult');
+  if (!box) return;
+  const lead = {ok: 'Nothing here breaks YouTube’s monetization rules. Keep each video different and it should be fine.',
+    risk: 'It can be monetized, but fix these first or it may get limited ads or less reach.',
+    no: 'As planned, this video breaks a rule that stops monetization. Fix the red items.'}[r.level];
+  box.className = 'verdictBox ' + r.level;
+  box.innerHTML = `<b>${MONEY[r.level]}</b><p>${lead}</p>${r.flags.length ? `<ul>${r.flags.map(([s, , why]) => `<li class="s${s}">${esc(why)}</li>`).join('')}</ul>` : ''}`;
+}
+const POLICY = [
+  ['Getting into the Partner Program', 'https://support.google.com/youtube/answer/72851', [
+    '1,000 subscribers plus either 4,000 public watch hours in 12 months or 10 million Shorts views in 90 days.',
+    'Shorts views count only from public Shorts in the Shorts feed. Shorts-feed hours don’t count toward the 4,000.',
+    'Also needed: 2-Step Verification, advanced features, one AdSense account, no active Community Guidelines strikes.',
+    'People review the whole channel (main theme, most-viewed and newest videos, titles, thumbnails, About). It takes about a month.',
+    'Rejected: appeal within 21 days or apply again after 30 days (90 days after a second rejection).',
+    'No uploads or posts for 6 months can turn monetization off. Making a new channel to get around a demonetization can end all your channels.',
+    'Updated YPP terms start 1 February 2027. Accept them in YouTube Studio by 31 January 2027.']],
+  ['Reused content', 'https://support.google.com/youtube/answer/1311392', [
+    'Not allowed: other people’s content without “significant original commentary, substantive modifications, or educational or entertainment value”.',
+    'It applies even with the creator’s permission, and it’s separate from copyright: no claims doesn’t mean it’s allowed.',
+    'Not allowed: clips from shows with little or no story; short videos compiled from other sites; content many others already uploaded; readings of text you didn’t write; non-verbal reactions; songs only sped up or pitched.',
+    'Allowed: critical reviews using clips; rewritten dialogue and voiceover; sports replays you explain; reactions with real commentary; edits that add a storyline; content that features you.',
+    'If reviewers can’t tell that you made the content, the whole channel can lose monetization.']],
+  ['Inauthentic content (mass-produced)', 'https://support.google.com/youtube/answer/1311392', [
+    'Renamed from “repetitious content” on 15 July 2025. It was never allowed.',
+    'Not allowed: videos with minimal variation; characters in the same situation with the same outcome; slideshows or scrolling text with no story or commentary; AI videos from generic templates that look mass-produced.',
+    'Allowed: the same intro and outro; a series with recurring characters when each episode has its own story.',
+    'Test: each video must be “materially varied” and bring creative, educational or entertainment value.']],
+  ['Unsatisfying content and AI', 'https://support.google.com/youtube/answer/1311392', [
+    'Not allowed: emotionally manipulative formulas; disturbing themes over and over with no story; random AI clips stitched together to shock; realistic fake deaths or disasters.',
+    'Allowed: your own spin on a trend; AI to visualize a character and story you invented; AI to edit scripts or make a background.',
+    '“If you use automated tools or templates… the final product must still demonstrate your creative vision.”',
+    'AI personas posing as human experts on health, law, money or politics can’t be monetized.']],
+  ['Disclosing AI content', 'https://support.google.com/youtube/answer/14328491', [
+    'Tick “Altered or synthetic content” when realistic AI shows a real person doing or saying something, alters a real event or place, or creates a realistic scene that didn’t happen.',
+    'Not needed for clearly unreal content (cartoons, fantasy), beauty filters, captions, AI scripts or ideas, or cloning your own voice.',
+    'Disclosing doesn’t reduce reach or earnings. Not disclosing again and again can mean removal from YPP.']],
+  ['Advertiser-friendly rules', 'https://support.google.com/youtube/answer/6162278', [
+    'They cover the video, Short, thumbnail, title, description and tags.',
+    'Limited or no ads for: swearing in titles or thumbnails, graphic violence, sexual content, shock content, harmful acts, hate, drugs, gun modifications, exploiting tragedies, and dishonest behavior.',
+    'Swearing like “shit” inside the video is fine. In the title or thumbnail it limits ads, and stronger words remove them.',
+    'Graphic game violence in the first 7 seconds or the thumbnail loses ads.']],
+  ['Shorts money and music', 'https://support.google.com/youtube/answer/12504220', [
+    'Accept the Shorts Monetization Module. Only views after that date earn.',
+    'Views don’t count for unedited clips of films or TV, reuploads from YouTube or other apps, or compilations with nothing original added.',
+    'You keep 45% of your share of the Shorts creator pool. Music from the Shorts library takes part of that Short’s revenue.',
+    'From 1 February 2027, monthly Shorts ad revenue needs 10 million qualified Shorts views in the last 90 days.']],
+];
+const CLAIMS = [
+  ['ok', 'YouTube is cracking down on clipping, and Shorts without significant changes get less reach.', 'True. It matches the reused content rule and YouTube’s own note.'],
+  ['ok', 'Generic commentary (“you won’t believe what happened”) is templated and gets channels hit.', 'True. That’s the inauthentic content rule.'],
+  ['ok', 'Don’t repeat the same edits, captions and thumbnails on every video.', 'True. Interchangeable videos are inauthentic content.'],
+  ['risk', 'React to competitors’ viral ranking videos.', 'Only allowed with real spoken commentary that adds something. Non-verbal or one-line reactions are reused content.'],
+  ['no', 'It’s fine to post the same clip everyone else is posting.', 'Risky. “Content uploaded many times by other creators” is on YouTube’s not-allowed list.'],
+  ['no', 'Find the original creator with Google Lens, then use the clip.', 'Finding the source gives you no rights. Reused content applies even with permission.'],
+  ['no', 'Clip other people’s videos and repeat the same format over and over.', 'Breaks both the reused and the inauthentic content rules.'],
+  ['risk', 'Use real voice actors, because YouTube is cracking down on AI voices.', 'Good advice, but not a rule: an AI voice reading your own script is allowed. Generic AI narration on templated videos is what gets flagged.'],
+];
+function drawMoney() {
+  if ($('money').children.length) return drawCheck();
+  const radio = ([key, q, opts]) => `<fieldset class="q"><legend>${q}</legend>${opts.map(([v, t]) => `<label><input type="radio" name="${key}" value="${v}" ${ck[key] === v ? 'checked' : ''}> ${esc(t)}</label>`).join('')}</fieldset>`;
+  const pass = level => `<span class="pill ${level}">${{ok: 'Matches the rules', risk: 'Half true', no: 'Breaks the rules'}[level]}</span>`;
+  const counts = {ok: 0, risk: 0, no: 0};
+  for (const c of state.channels) if (!gone.has(c.id)) counts[money(c).level]++;
+  $('money').innerHTML = `<h1>Will it get monetized?</h1>
+    <p class="sub">YouTube pays only for content you clearly made yourself, that changes from video to video and is safe for advertisers. Check a video before you make it. The rules below come from YouTube’s policy pages, read in December 2026.</p>
+    <div class="moneyGrid"><form class="checker" id="checker" onsubmit="return false">
+      <h2>Check a video</h2>${Q.map(radio).join('')}
+      <fieldset class="q"><legend>Does it touch any of these?</legend>${TOPICS.map(([v, t]) => `<label><input type="checkbox" name="topics" value="${v}"> ${esc(t)}</label>`).join('')}</fieldset>
+      <fieldset class="q"><legend>Titles (one per line, optional)</legend><textarea id="ckText" rows="4" placeholder="Paste the titles you plan to use"></textarea></fieldset>
+    </form>
+    <div class="side"><div id="checkResult" class="verdictBox" role="status" aria-live="polite"></div>
+      <div class="tally"><h3>In this scan</h3><p><b>${counts.ok}</b> channels look monetizable, <b>${counts.risk}</b> are risky and <b>${counts.no}</b> are unlikely to be. Filter by it on the Channels tab.</p></div></div></div>
+    <h2 class="sect">The rules, in plain words</h2>
+    <div class="policies">${POLICY.map(([t, url, pts]) => `<section class="policy"><h3>${esc(t)}</h3><ul>${pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul><a target="_blank" rel="noopener" href="${url}">Read YouTube’s page</a></section>`).join('')}</div>
+    <h2 class="sect">What the “Sourcing monetizable Shorts” video gets right</h2>
+    <p class="sub">The video (Deven Seenath, 9 minutes) teaches finding viral clips and reacting to them. Here is each tip checked against YouTube’s rules.</p>
+    <div class="claims">${CLAIMS.map(([lv, c, why]) => `<div class="claim">${pass(lv)}<b>${esc(c)}</b><p>${esc(why)}</p></div>`).join('')}</div>
+    <p class="method"><b>The safe route.</b> Make the visuals yourself, write your own script, vary every video’s story and ending, and keep titles and thumbnails clean. The formats in “What to make” are all original animation, so they avoid the reused content rule; their only real risk is looking repetitive.</p>
+    <p class="method"><b>How the channel check works.</b> It reads each channel’s titles, its niche and Claude’s note on what the frames look like. It can’t watch the videos or know who filmed them, so “Likely monetizable” means no warning signs, not a promise. YouTube’s reviewers decide.</p>`;
+  $('checker').addEventListener('input', e => {
+    const t = e.target;
+    if (t.name === 'topics') ck.topics = [...$('checker').querySelectorAll('[name=topics]:checked')].map(x => x.value);
+    else if (t.id === 'ckText') ck.text = t.value;
+    else if (t.name) ck[t.name] = t.value;
+    if (t.name === 'src' && t.value === 'own' && ck.add !== 'na') { ck.add = 'na'; $('checker').querySelector('[name=add][value=na]').checked = true; }
+    drawCheck();
+  });
+  drawCheck();
 }
 
 // ---------- what to make ----------
@@ -269,7 +578,7 @@ function drawIdeas() {
     <div class="pickers"><label>Format <select id="ideaFormat">${opt('', 'All the ones Claude can make', ideaFormat)}${formats.map(x => opt(x.key, x.name, ideaFormat)).join('')}${opt('any', 'Every faceless channel', ideaFormat)}</select></label>
     <label>Sort <select id="ideaSort">${opt('views', 'Most views', ideaSort)}${opt('times', 'Biggest jump', ideaSort)}</select></label></div>
     ${all.length ? `<div class="ideas">${all.slice(0, ideaCount).map(v => `<div class="idea"><a class="shot" target="_blank" rel="noopener" href="https://www.youtube.com/shorts/${esc(v.id)}" aria-label="Watch: ${esc(v.title)}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(v.id)}/oardefault.jpg" data-alt="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg"><span class="times">${v.times >= 50 ? '50×+' : Math.round(v.times) + '×'} usual</span><span>${short(v.views)}</span></a>
-      <p>${esc(v.title)}</p><small><a target="_blank" rel="noopener" href="${esc(v.c.url)}">${esc(v.c.name)}</a>, usually ${short(v.c.usual)}</small></div>`).join('')}</div>${all.length > ideaCount ? `<button class="ask more-ideas" id="moreIdeas">Show more</button>` : ''}`
+      <p>${esc(v.title)}</p><small><a target="_blank" rel="noopener" href="${esc(v.c.url)}">${esc(v.c.name)}</a>, usually ${short(v.c.usual)}<span class="mny ${money(v.c).level}">${MONEY[money(v.c).level]}</span></small></div>`).join('')}</div>${all.length > ideaCount ? `<button class="ask more-ideas" id="moreIdeas">Show more</button>` : ''}`
       : `<div class="empty"><h2>No standout Shorts here yet</h2>Pick another format.</div>`}`;
 }
 function drawPlan() {
@@ -296,13 +605,16 @@ function drawPlan() {
       <h3>${steadyText(x.steady)}, ${x.fresh} of ${x.cs.length} started in the last 60 days</h3><p>${x.steady >= .55 ? 'Views are spread across several Shorts, so it doesn’t rely on one lucky video.' : 'A large share of each channel’s views comes from its best Short, so expect ups and downs.'}</p>
       <h3>How Claude would make it</h3><p>${esc(x.how)} Voice needed: ${esc(x.voice.toLowerCase())}.</p>
       <h3>Be careful</h3><p>${esc(x.careful)}</p>
+      <h3>Monetization: <span class="mny ${formatMoney(x)[0]}" style="display:inline">${MONEY[formatMoney(x)[0]]}</span></h3><ul class="checks mon">${formatMoney(x)[1].map(t => `<li><i>•</i>${esc(t)}</li>`).join('')}</ul>
+      <p>${x.cs.filter(c => money(c).level === 'ok').length} of ${x.cs.length} winning channels in this format show no warning signs.</p>
       <button class="chip" data-format="${x.key}">See ${x.cs.length === 2 ? 'both' : 'all ' + x.cs.length} channels</button> <button class="ask" data-ideas="${x.key}">See proven ideas</button></div></div></details>`).join('') +
   `<p class="method"><b>How to test a pick.</b> Post one Short a day for 10 days in the same format. If none passes 100K views, change the angle or try another format. When one takes off, make two more like it and one experiment. Before posting, watch the first two seconds on mute, then listen with your eyes closed: both should make you want to stay.</p>
   <p class="method"><b>How the ranking works.</b> It looks at how many new channels are winning with a format, what a typical one gets (not the biggest), how new they are, and whether views are spread across videos. Formats that Claude makes less well, or that easily look repetitive, are marked down. It shows what is working now and can’t promise views.</p>`;
 }
 function showTab() {
-  for (const t of ['plan', 'ideas', 'channels']) $('tab-' + t).setAttribute('aria-selected', tab === t);
-  $('plan').hidden = tab !== 'plan'; $('ideas').hidden = tab !== 'ideas';
+  for (const t of ['plan', 'ideas', 'channels', 'money']) $('tab-' + t).setAttribute('aria-selected', tab === t);
+  $('plan').hidden = tab !== 'plan'; $('ideas').hidden = tab !== 'ideas'; $('money').hidden = tab !== 'money';
+  if (tab === 'money' && state.channels.length) drawMoney();
   for (const id of ['heads', 'barBox', 'listBox']) $(id).hidden = tab !== 'channels';
 }
 
@@ -315,6 +627,7 @@ function card(c) {
       <div class="nums"><div><div class="week">${short(c.week)}</div><small>views in 7 days</small></div><div class="age">${c.age === 0 ? 'Today' : c.age + (c.age === 1 ? ' day old' : ' days old')}<small>${c.week_videos} Shorts this week</small></div></div>
       <p class="more"><span>${short(c.total)} all-time</span><span>${short(c.subs)} subscribers</span>${c.country ? `<span>${esc(c.country)}</span>` : ''}</p>
       ${verdict(c)}
+      ${moneyBox(c)}
       <div class="foot"><span class="tag">${esc(c.niche)}</span><span class="tag ${level ? '' : 'yes'}">${label}</span>
         <button class="act" data-save="${c.id}" aria-pressed="${on}" aria-label="Save ${esc(c.name)}" title="${on ? 'Remove from saved' : 'Save'}"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 2.500h10V15.500l-5-3.700-5 3.700z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/></svg></button>
         <button class="act" data-hide="${c.id}" aria-label="${off ? 'Unhide' : 'Hide'} ${esc(c.name)}" title="${off ? 'Unhide' : 'Hide'}"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"><path d="${off ? 'M9 4v10M4 9h10' : 'M4.500 4.500l9 9M13.500 4.500l-9 9'}"/></svg></button></div>
@@ -332,6 +645,7 @@ function controls() {
 function draw(force) {
   if (formats.length && tab === 'plan') drawPlan();
   if (formats.length && tab === 'ideas') drawIdeas();
+  if (tab === 'money') drawMoney();
   const s = state.status, pool = state.channels.filter(passes);
   $('scan').hidden = !s.running;
   $('phase').textContent = s.phase;
