@@ -202,6 +202,22 @@ form.checker input{flex:none;height:auto;width:auto;padding:0;border:0;border-ra
 .pill.ok{color:#a8e07a}.pill.risk{color:#ffc46b}.pill.no{color:#ff7b6e}
 .deep .checks.mon li{align-items:baseline}
 @media(max-width:900px){.moneyGrid{grid-template-columns:1fr}.side{position:static}}
+#paying{padding-bottom:80px}
+#paying .sub{max-width:72ch}
+#paying .pickers label{cursor:pointer}
+#paying .pickers input{accent-color:var(--hot)}
+.payTop{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(110px,.6fr));gap:16px 24px;align-items:center;background:var(--lift);border-radius:20px;padding:18px 22px;margin-bottom:14px}
+.payTop small{color:var(--dim);font-size:13px}
+.payTop>div>b{display:block;font-size:26px;letter-spacing:-.02em;line-height:1.15;margin:2px 0}
+.payTop p{margin:0;color:var(--dim);font-size:14px}
+.lane{background:#dff3c8;color:#17260a;border-radius:14px;padding:12px 16px;margin:0 0 18px;font-size:14px}
+.tagOpen{font-style:normal;font-size:12px;font-weight:700;vertical-align:middle;padding:3px 8px;border-radius:8px;background:#dff3c8;color:#17260a;margin-left:6px}
+.payRow summary{grid-template-columns:34px minmax(200px,1.3fr) repeat(4,minmax(90px,.5fr)) 24px}
+.checks.bars{grid-template-columns:1fr}
+.checks.bars li{display:flex;gap:12px;align-items:center;font-weight:400;padding:5px 0;font-size:14px;color:var(--dim)}
+.meter{flex:none;width:70px;height:8px;border-radius:4px;background:var(--lift2);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--hot);border-radius:4px}
+@media(max-width:900px){.payRow summary{grid-template-columns:28px 1fr 24px}.payRow .stat{display:none}.payRow .stat:nth-of-type(3){display:block;grid-row:2;grid-column:2}.payTop{grid-template-columns:1fr 1fr}}
 #form,#askAll,.claude:has(button){display:none!important}
 [hidden]{display:none!important}
 </style>
@@ -218,9 +234,10 @@ form.checker input{flex:none;height:auto;width:auto;padding:0;border:0;border-ra
   <div class="scan" id="scan" role="status" hidden><p><b id="phase"></b><span id="count"></span></p><div class="track"><i id="fill"></i></div></div>
   <p class="scan error" id="error" role="alert" hidden></p>
   <p class="scan error" id="judgeError" role="alert" hidden></p>
-  <div class="tabs" role="tablist"><button role="tab" id="tab-plan" data-tab="plan">What to make</button><button role="tab" id="tab-ideas" data-tab="ideas">Proven ideas</button><button role="tab" id="tab-channels" data-tab="channels">Channels</button><button role="tab" id="tab-money" data-tab="money">Monetization</button></div>
+  <div class="tabs" role="tablist"><button role="tab" id="tab-plan" data-tab="plan">What to make</button><button role="tab" id="tab-ideas" data-tab="ideas">Proven ideas</button><button role="tab" id="tab-channels" data-tab="channels">Channels</button><button role="tab" id="tab-paying" data-tab="paying">Paying niches</button><button role="tab" id="tab-money" data-tab="money">Monetization</button></div>
   <section id="plan" role="tabpanel" aria-labelledby="tab-plan" hidden></section>
   <section id="ideas" role="tabpanel" aria-labelledby="tab-ideas" hidden></section>
+  <section id="paying" role="tabpanel" aria-labelledby="tab-paying" hidden></section>
   <section id="money" role="tabpanel" aria-labelledby="tab-money" hidden></section>
   <div id="heads"><h1 id="title">Loading…</h1>
   <p class="sub" id="sub"></p>
@@ -281,13 +298,15 @@ const MONEY = {ok: 'Likely monetizable', risk: 'Monetization risk', no: 'Likely 
 const RULE = {reused: 'Reused content', inauth: 'Inauthentic content', ads: 'Advertiser-friendly', off: 'Unsatisfying content',
   ai: 'AI content', kids: 'Kids content', copy: 'Copyright', music: 'Music', meta: 'Titles', good: 'Original'};
 const TITLE_RULES = [
-  [3, 'ads', /\bf+u+c+k|\bf\*+ck|\bmotherf|\bbitch|\bn[i1]gg/i, 'Strong swearing in a title or thumbnail gets no ads.'],
-  [2, 'ads', /\bshit\b|\bwtf\b|\bpiss/i, 'Moderate swearing in a title or thumbnail limits ads. It is fine inside the video.'],
+  [3, 'ads', /\bf+u+c+k|\bf\*+ck|\bmotherf|\bn[i1]gg|\bfa[g*]{2}ot/i, 'Strong swearing or slurs in a title or thumbnail get no ads.'],
+  [2, 'ads', /\bshit\b|\bbitch|\basshole|\bdouchebag/i, 'Moderate swearing like “shit” in a title or thumbnail limits ads. Now and then inside the video is fine; at the very start or in most sentences it limits ads.'],
+  [2, 'ads', /\b(pranks?|pranked|fails?|accidents?|crash(es|ed)?|near miss|dangerous stunts?|challenge gone wrong)\b/i, 'Videos that mainly show accidents, fails, pranks or dangerous stunts can get no ads. That includes discussing other people’s trending videos of them.'],
+  [1, 'ads', /\b(mukbang|eating (it )?alive|cigarettes?|smok(e|ing)|tobacco)\b/i, 'Sensational eating and promoting tobacco or vapes limit ads or remove them.'],
   [2, 'ads', /\b(murder\w*|gore|stab\w*|beheaded|massacre|dead body|corpse|suicide|blood(y|bath)?)\b/i, 'Violent or graphic words in titles limit ads. Keep it non-graphic, and never in the first seconds or the thumbnail.'],
   [2, 'ads', /\b(sexy|nsfw|18\+|onlyfans|thirst ?trap|bikini|nude|naked|hot girls?|twerk\w*)\b/i, 'Sexual titles or thumbnails limit ads or remove them.'],
   [2, 'ads', /\b(weed|cocaine|meth|drunk|vap(e|ing)|xanax|stoned)\b/i, 'Drug or alcohol focus limits ads, and promoting it removes them.'],
   [1, 'ads', /\b(gun|rifle|ak-?47|ar-?15|pistol|glock|shotgun)\b/i, 'Guns used safely are fine. Modifying guns or promoting sellers gets no ads.'],
-  [2, 'off', /\b(abandoned|starving|tortur\w*|poor (dog|cat|puppy|kitten|baby)|crying (dog|cat|puppy|kitten|baby))\b/i, 'Animals or people in distress again and again counts as unsatisfying content and can cost the whole channel its monetization.'],
+  [2, 'off', /\b(abandoned|starving|tortur\w*|poor (dog|cat|puppy|kitten|baby)|crying (dog|cat|puppy|kitten|baby))\b/i, 'Animals or people in distress again and again counts as unsatisfying content. Animals put in harm’s way by people gets no ads at all.'],
   [2, 'ads', /\b(gaza|israel|hamas|ukraine|russia|war in)\b/i, 'Live wars and tragedies used for views get no ads (sensitive events).'],
   [1, 'off', /\b(rip|passed away|is dead|death of|died)\b/i, 'Realistic fake deaths or disasters are not allowed. Real tragedies must not be exploited for views.'],
   [2, 'copy', /\b(elsa|spider-?man|peppa|paw patrol|skibidi|huggy|baby shark|cocomelon|sonic|mario|pikachu|pok[eé]mon|bluey|mickey|minions?|batman|hulk|venom|joker|squid game)\b/i, 'Famous characters you don’t own can bring copyright claims, and kids rules ban “strange use of children’s characters”.'],
@@ -298,7 +317,7 @@ const TITLE_RULES = [
 const NICHE_RULES = {
   'Movies, TV & recaps': [2, 'reused', 'Clips from films and TV are reused content unless you add real commentary, analysis or your own story. Unedited clips don’t count for Shorts revenue.'],
   'Football & sports edits': [2, 'reused', 'Edits of broadcast sport are reused content and get copyright claims. Explaining the play in your own voice is what makes it allowed.'],
-  'Caught on camera & fails': [2, 'reused', 'These are usually other people’s clips. Compilations with no original content added earn nothing from Shorts.'],
+  'Caught on camera & fails': [2, 'reused', 'Usually other people’s clips, and compilations with nothing original added earn nothing from Shorts. Videos that mainly show accidents or pranks can also get no ads.'],
   'Music, lyrics & dance': [2, 'music', 'Songs by other artists can’t earn money for you, even with their permission.'],
   'Memes & POV': [1, 'reused', 'Fine if you make the memes. Reposting other people’s memes is reused content.'],
   'History & war': [1, 'ads', 'War footage and graphic descriptions limit ads. Keep it educational and non-graphic.'],
@@ -397,9 +416,12 @@ const Q = [
   ['voice', 'Who does the talking?', [
     ['me', 'Me, in my own voice', 0, ''],
     ['actor', 'A real voice actor reading my script', 0, ''],
-    ['aiown', 'An AI voice reading a script I wrote', 1, 'Allowed. But generic AI narration on templated scripts is what reviewers flag, so the script must feel personal.'],
-    ['airead', 'An AI voice reading text I didn’t write (articles, Reddit posts)', 3, 'Readings of material you didn’t create are reused content.'],
-    ['silent', 'No voice', 0, '']]],
+    ['clone', 'An AI clone of my own voice', 0, 'Allowed, and cloning your own voice needs no AI disclosure.'],
+    ['aiown', 'A generic AI voice reading a script I wrote', 1, 'No rule bans AI voices. But generic AI narration on templated scripts is exactly what the inauthentic content rule targets, so the script must carry your own ideas.'],
+    ['aiexpert', 'An AI host presented as a doctor, lawyer, finance or politics expert', 3, 'Channels using AI personas as experts on health, law, money or politics can’t be monetized at all.'],
+    ['realperson', 'An AI copy of a real person’s voice (a celebrity, a creator)', 3, 'Making a real person seem to say things is impersonation. It must be disclosed, the person can have it removed, and the channel can be removed.'],
+    ['airead', 'Any voice reading text I didn’t write (articles, Reddit posts, news)', 3, 'Content that only reads material you didn’t create is reused content, whoever’s voice it is.'],
+    ['silent', 'No voice, just visuals, music or text', 1, 'Fine when the visuals tell a real story. Slideshows or scrolling text with little story or commentary count as inauthentic content.']]],
   ['vary', 'Compared with your last 10 videos, this one is…', [
     ['diff', 'Clearly different: new story, topic or outcome', 0, ''],
     ['tmpl', 'Same template, new story and new ending', 1, 'Same intro, look and series are fine as long as each video’s substance changes.'],
@@ -412,7 +434,7 @@ const Q = [
   ['music', 'Music?', [
     ['none', 'None, my own, or YouTube’s Audio Library', 0, ''],
     ['lib', 'A song from the Shorts music library', 0, 'Fine. YouTube splits that Short’s revenue with the music, and you still keep 45% of your share.'],
-    ['outside', 'A popular song from somewhere else', 2, 'Expect a copyright claim. Claimed Shorts longer than one minute are blocked.'],
+    ['outside', 'A popular song from somewhere else', 2, 'Expect a Content ID claim, which stops you earning from that video. A claimed Short longer than one minute is blocked worldwide.'],
     ['sped', 'A song I only sped up, slowed or pitched', 3, 'Songs only changed in speed or pitch are reused content.']]],
   ['kids', 'Is it made for kids?', [
     ['no', 'No', 0, ''],
@@ -426,8 +448,12 @@ const TOPICS = [
   ['tragedy', 'A real tragedy or war in the news', 2, 'Using tragedies or event names for views gets no ads.'],
   ['drugs', 'Drugs, alcohol or tobacco', 2, 'Promoting them gets no ads. Educational mentions are fine.'],
   ['guns', 'Guns', 1, 'Safe use is fine. Modifications or promoting sellers get no ads.'],
-  ['swear', 'Swearing', 1, 'Fine in the video. In the title or thumbnail it limits ads, and strong swearing removes them.'],
+  ['swear', 'Swearing', 1, 'Now and then in the video is fine. At the very start or in most sentences it limits ads. In the title or thumbnail “shit” limits ads and stronger words remove them.'],
   ['chars', 'Famous characters, logos or brands I don’t own', 2, 'Copyright claims, and kids rules ban strange use of children’s characters.'],
+  ['fails', 'Accidents, fails, pranks or risky stunts', 2, 'Videos that mainly show accidents, pranks or dangerous acts can get no ads.'],
+  ['clickbait', 'A title or thumbnail that promises something the video doesn’t show', 3, 'Misleading titles and thumbnails break the spam policy and can get the channel removed.'],
+  ['evade', 'Flips, crops, filters or speed changes to avoid copyright detection', 3, 'Tricks to dodge detection break the spam policy. That can end monetization or the channel.'],
+  ['engage', 'Rewards for likes or subs, or sub-for-sub groups', 3, 'Paying or trading for engagement breaks the spam policy and the YPP integrity rules.'],
 ];
 const ck = {src: 'own', add: 'na', voice: 'me', vary: 'diff', ai: 'no', music: 'none', kids: 'no', topics: [], text: ''};
 function checkResult() {
@@ -478,11 +504,38 @@ const POLICY = [
     'Tick “Altered or synthetic content” when realistic AI shows a real person doing or saying something, alters a real event or place, or creates a realistic scene that didn’t happen.',
     'Not needed for clearly unreal content (cartoons, fantasy), beauty filters, captions, AI scripts or ideas, or cloning your own voice.',
     'Disclosing doesn’t reduce reach or earnings. Not disclosing again and again can mean removal from YPP.']],
+  ['Voice and narration', 'https://support.google.com/youtube/answer/1311392', [
+    'No YouTube rule bans AI or text-to-speech voices, and none requires showing your face.',
+    'What the voice says matters more than whose voice it is: readings of text you didn’t write are reused content, in any voice.',
+    'Non-verbal reactions don’t count. A reaction needs “added voice commentary”.',
+    'Generic AI narration on templated videos is what the inauthentic content rule targets.',
+    'AI personas posing as experts on health, law, money or politics: the channel can’t be monetized.',
+    'Cloning your own voice is fine with no disclosure. Copying a real person’s voice is impersonation: disclose it, and expect removal if it misleads.',
+    'Kids content with unclear audio counts as low quality.']],
   ['Advertiser-friendly rules', 'https://support.google.com/youtube/answer/6162278', [
     'They cover the video, Short, thumbnail, title, description and tags.',
-    'Limited or no ads for: swearing in titles or thumbnails, graphic violence, sexual content, shock content, harmful acts, hate, drugs, gun modifications, exploiting tragedies, and dishonest behavior.',
-    'Swearing like “shit” inside the video is fine. In the title or thumbnail it limits ads, and stronger words remove them.',
-    'Graphic game violence in the first 7 seconds or the thumbnail loses ads.']],
+    'Swearing: “hell”, “damn”, WTF or bleeped words are fine. “Shit” in a title or thumbnail limits ads; stronger words or slurs there remove them. Swearing at the very start or in most sentences limits ads.',
+    'No ads: videos that mainly show accidents, pranks or dangerous stunts, even discussing other people’s trending ones.',
+    'No ads: animals put in harm’s way or distress by people; graphic injuries or gore as the focus; content made only to shock.',
+    'No ads: graphic game violence in the first 7 seconds or the thumbnail; sexual thumbnails; titles promising sexual content the video doesn’t have.',
+    'Limited or no ads: drugs, tobacco and vapes, gun modifications, hate and harassment, exploiting tragedies, eating disorders, cheating and hacking guides.',
+    'If most of a channel isn’t suitable for advertisers, YouTube can switch off ads on the whole channel.']],
+  ['Spam and mass uploads', 'https://support.google.com/youtube/answer/2801973', [
+    'Not allowed: AI or automated tools that “churn out high volumes of similar content with minimal changes”.',
+    'Not allowed: reposting others’ material without adding anything; misleading titles, thumbnails or descriptions.',
+    'Not allowed: speeding up audio, heavy filters or cropping to avoid detection.',
+    'Not allowed: rewards for likes or subs, sub-for-sub, comment spam, content made only to send people off YouTube.',
+    'Result: monetization can be suspended, and three strikes in 90 days can end the channel.']],
+  ['Music, claims and 3-minute Shorts', 'https://support.google.com/youtube/answer/15424877', [
+    'Any copyright claim stops you earning from that video, even for a few seconds.',
+    'A Short longer than one minute with any active claim is blocked worldwide. Remove the claimed part or dispute it.',
+    'YouTube Audio Library music doesn’t get claimed. Some Audio Library songs can run up to 90 seconds in a 3-minute Short.',
+    'Giving credit or writing “no copyright intended” doesn’t make it fair use.']],
+  ['Made for kids and strikes', 'https://support.google.com/youtube/answer/9527654', [
+    'Made-for-kids videos get no personalized ads (lower pay), no comments, no end screens or cards, and no notification bell.',
+    'Kids content must not be mass-produced, “deceptively educational”, sensational or keyword-stuffed.',
+    'Community Guidelines strike: a warning first, then 1 week and 2 weeks without uploads. Three strikes in 90 days can remove the channel.',
+    'Content that breaks the Community Guidelines can’t be monetized.']],
   ['Shorts money and music', 'https://support.google.com/youtube/answer/12504220', [
     'Accept the Shorts Monetization Module. Only views after that date earn.',
     'Views don’t count for unedited clips of films or TV, reuploads from YouTube or other apps, or compilations with nothing original added.',
@@ -497,7 +550,7 @@ const CLAIMS = [
   ['no', 'It’s fine to post the same clip everyone else is posting.', 'Risky. “Content uploaded many times by other creators” is on YouTube’s not-allowed list.'],
   ['no', 'Find the original creator with Google Lens, then use the clip.', 'Finding the source gives you no rights. Reused content applies even with permission.'],
   ['no', 'Clip other people’s videos and repeat the same format over and over.', 'Breaks both the reused and the inauthentic content rules.'],
-  ['risk', 'Use real voice actors, because YouTube is cracking down on AI voices.', 'Good advice, but not a rule: an AI voice reading your own script is allowed. Generic AI narration on templated videos is what gets flagged.'],
+  ['risk', 'Use real voice actors, because YouTube is cracking down on AI voices.', 'Good advice, but not a rule. YouTube’s pages don’t ban AI voices; the risks are reading text you didn’t write, AI “experts”, copying real people’s voices and generic narration on templated videos.'],
 ];
 function drawMoney() {
   if ($('money').children.length) return drawCheck();
@@ -530,6 +583,154 @@ function drawMoney() {
     drawCheck();
   });
   drawCheck();
+}
+
+// ---------- paying niches ----------
+// Only niches that are monetizable under YouTube's rules when you make the videos yourself, that reach adults
+// (better-paying ads) and that Claude can build. Pay rates are estimates: Shorts pay roughly $0.03–0.10 per 1,000
+// views, driven by viewer country and by how much advertisers spend on the topic. Live numbers are recomputed
+// from the scan data, so they update whenever the scan does.
+const BASE_RPM = 0.04;
+const RICH = new Set(['United States', 'United Kingdom', 'Canada', 'Australia', 'Germany', 'Switzerland', 'Netherlands', 'Norway',
+  'Sweden', 'Denmark', 'New Zealand', 'Ireland', 'South Korea', 'Japan', 'France', 'Austria', 'Belgium', 'Finland']);
+// Keyed by the scan's niche. mult = ad pay vs an average Short. adsSafe = no topic that limits ads by nature.
+const PAY_FORMATS = {
+  'Money & luxury': {name: 'Money, explained with pictures', mult: 3, make: 'Fully', voice: 'Yes', adsSafe: true,
+    what: 'Big money numbers made visible: what things really cost, how prices grow, how the rich spend.',
+    spin: 'Turn one number into something you can see, like a stack of cash next to a skyscraper.',
+    ideas: ['What $1 billion looks like in $100 bills', 'How much a Formula 1 car really costs', 'Why a coffee costs $5', 'Compound interest in 30 seconds', 'What the richest person earns per second'],
+    how: 'Counters, cash stacks, charts and simple objects, all drawn in code. A new video is a new number and a new comparison.',
+    rules: ['Original visuals and your own numbers, so no reused content.', 'Explaining money is allowed. An AI host giving financial advice as an expert is not.', 'Finance is the topic advertisers pay most for.'],
+    careful: 'Explain, never advise: no “buy this coin” tips and no AI finance-expert character. Check every number.'},
+  'Space & science': {name: 'Space and science, animated', mult: 1.8, make: 'Fully', voice: 'Yes', adsSafe: true,
+    what: 'One big question about space or physics, answered with a clear animation and real numbers.',
+    spin: 'Put a person in it: what would you actually see, feel or hear?',
+    ideas: ['What if you fell into Jupiter?', 'How long it takes to drive to the Moon', 'Why you can’t hear explosions in space', 'How hot lightning really is', 'If the Sun vanished, how long until we’d know?'],
+    how: 'Planets, scales, orbits and counters are pure code visuals, so every scene can be built.',
+    rules: ['Original animation, nothing reused.', 'Clear educational value, which YouTube asks for.', 'Clearly not real, so no AI disclosure is needed.'],
+    careful: 'Use real figures from NASA or similar. Label “what if” scenes so they never pass as real news.'},
+  'Health & body animation': {name: 'How your body works', mult: 1.8, make: 'Mostly', voice: 'Yes', adsSafe: true,
+    what: 'A clean animation of what happens inside the body during something everyday.',
+    spin: 'Start from a moment everyone knows: a yawn, goosebumps, brain freeze.',
+    ideas: ['What happens when you crack your knuckles', 'Why you get brain freeze', 'Where fat goes when you lose weight', 'Why yawns are contagious', 'What caffeine does in 60 minutes'],
+    how: 'Diagram-style bodies, organs and flows drawn in code. Organs will look simpler than on the top channels.',
+    rules: ['Original diagrams and your own script.', 'Explaining is fine. An AI “doctor” giving advice can’t be monetized.', 'Non-graphic, so full ads.'],
+    careful: 'Explain, never diagnose or sell cures. No AI doctor character. Keep blood and injuries out.'},
+  '3D explainers': {name: 'How things work, in 3D', mult: 1.6, make: 'Mostly', voice: 'Yes', adsSafe: true,
+    what: 'A simple 3D scene shows how an everyday thing works inside, step by step.',
+    spin: 'Pick something people use every day and end on the one detail almost nobody noticed.',
+    ideas: ['What happens inside a zip when you pull it', 'How a lock knows it’s your key', 'Why plane windows are round', 'How a fridge makes cold', 'What’s inside a car tyre'],
+    how: 'Low-poly models, cutaways and arrows built in code. Each video is a new object and a new mechanism.',
+    rules: ['You build every scene, so no reused content.', 'Each object and mechanism is different, so it isn’t inauthentic.', 'Educational and non-graphic, so full ads.'],
+    careful: 'The top channels are polished, so the idea and the surprise must carry it. Check every fact.'},
+  'Cars & machines': {name: 'How machines work', mult: 1.6, make: 'Mostly', voice: 'Yes', adsSafe: true,
+    what: 'See inside an engine, gearbox or giant machine while it runs.',
+    spin: 'Compare old and new, or tiny and giant, in the same Short.',
+    ideas: ['How a car engine works in 30 seconds', 'Why trucks have so many gears', 'How a jet engine pushes a plane', 'Manual vs automatic, from the inside', 'How brakes stop 2 tonnes'],
+    how: 'Simple 3D parts and cutaways in code. Machines will look simpler than real footage.',
+    rules: ['Your own animation instead of car clips, so no reused content.', 'Educational, adult audience.', 'Car brands are big YouTube advertisers.'],
+    careful: 'Don’t use car makers’ logos as your own, and don’t repost car videos.'},
+  'Facts & did you know': {name: 'One surprising fact, animated', mult: 1.5, make: 'Fully', voice: 'Yes', adsSafe: true,
+    what: 'A single fact most people don’t know, shown in under 40 seconds.',
+    spin: 'End with a question that makes people comment their guess.',
+    ideas: ['Why octopuses have three hearts', 'Bananas are slightly radioactive', 'The shortest war lasted 38 minutes', 'Why your stomach doesn’t digest itself', 'Why honey never goes off'],
+    how: 'Flat animated scenes and text, all built in code.',
+    rules: ['Original animation and script.', 'Educational value.', 'Your own script, so not “reading material you didn’t write”.'],
+    careful: 'Facts must be true. Don’t make 100 Shorts from one template with only the fact swapped: vary scenes and style.'},
+  'History & war': {name: 'History on a map', mult: 1.3, make: 'Fully', voice: 'Yes', adsSafe: false,
+    what: 'A historic event told with animated maps, arrows and a timeline.',
+    spin: 'Tell it as a race against time, with a clock on screen.',
+    ideas: ['How Rome fell, in 60 seconds', 'Why the Great Wall didn’t work', 'The empire that lasted 9 days', 'How Napoleon lost in Russia', 'The day the Titanic was found'],
+    how: 'Maps, borders, arrows and timelines are easy to animate in code.',
+    rules: ['Original maps and script.', 'Educational, so war history can keep ads when it isn’t graphic.', 'Adult audience.'],
+    careful: 'No gore, and stay away from live wars and disputed borders: sensitive events get no ads.'},
+  'Quizzes & puzzles': {name: 'Quick quizzes and puzzles', mult: 1.3, make: 'Fully', voice: 'Optional', adsSafe: true,
+    what: 'One puzzle or quiz with a countdown, then the answer.',
+    spin: 'Show how many people get it wrong, and ask for a guess in the comments before the reveal.',
+    ideas: ['Only 1% spot the odd emoji', 'Which glass fills first?', 'Guess the country from its shape', 'How many triangles are there?', 'Which line is longer?'],
+    how: 'Shapes, timers and text, all code.',
+    rules: ['Original puzzles.', 'Interactive, so it isn’t passive reused content.', 'Family friendly but not made for kids, so ads stay normal.'],
+    careful: 'Change the puzzle type often. One template with only the answer swapped looks mass-produced.'},
+  'Motivation & quotes': {name: 'Stick-figure life lessons', mult: 1.2, make: 'Fully', voice: 'Optional', adsSafe: true,
+    what: 'Short stories with simple figures that show a lesson instead of reading a quote.',
+    spin: 'Make the lesson a choice, and show where each choice leads ten years later.',
+    ideas: ['Saving $5 a day vs spending it', 'Two friends, one habit, 10 years later', 'Why you quit on day 3', 'The 1% better rule, visualised', 'Phone at night vs book at night'],
+    how: 'Stick figures, timers and text drawn in code.',
+    rules: ['Your own stories, not quotes read aloud.', 'Each story has its own outcome, so it isn’t repetitive.', 'Adult audience.'],
+    careful: 'Reading quotes you didn’t write is reused content. Write every story yourself and let the endings change.'},
+  'Rankings & comparisons': {name: 'Size and speed comparisons', mult: 1.1, make: 'Fully', voice: 'Optional', adsSafe: true,
+    what: 'Things lined up by size, speed or number so the scale finally makes sense.',
+    spin: 'End on the one result nobody expects.',
+    ideas: ['Fastest animals vs a sports car', 'Tallest buildings next to Everest', 'Every planet’s day length compared', 'The biggest ships ever built', 'How loud things are, from a whisper to a rocket'],
+    how: 'Bars, objects and a moving camera, all in code.',
+    rules: ['Your own comparisons, not reactions to other rankings.', 'Educational value.', 'Broad adult audience.'],
+    careful: 'Make the comparisons yourself. Reacting to other people’s ranking videos is the reused content trap.'},
+};
+const LEFT_OUT = 'Fails, movie and TV clips, sports edits, music, memes, superheroes and anime rely on other people’s content or lose ads. Roblox and gaming mostly reach kids, so ads pay less. DIY, food, nature and pets need real filming, so Claude can’t make them for you.';
+let payOnlyFaceless = true, payHideRisky = false, payDrawn = '';
+const money$ = n => n >= 1e4 ? '$' + Math.round(n / 1e3) + 'K' : n >= 1e3 ? '$' + (n / 1e3).toFixed(1) + 'K' : '$' + Math.round(n);
+function payNiches() {
+  const mid = a => { const b = [...a].sort((x, y) => x - y), n = b.length; return n ? (b[(n - 1) >> 1] + b[n >> 1]) / 2 : 0; };
+  return Object.entries(PAY_FORMATS).map(([niche, x]) => {
+    const cs = state.channels.filter(c => c.niche === niche && !gone.has(c.id) && c.age <= 180 && face(c)[1] === 0).sort((a, b) => b.week - a.week);
+    // Show the winners that pass the monetization check first: they are the ones worth copying.
+    const show = [...cs].sort((a, b) => (money(a).level === 'ok' ? 0 : 1) - (money(b).level === 'ok' ? 0 : 1) || b.week - a.week);
+    const known = cs.filter(c => c.country), rich = known.length ? known.filter(c => RICH.has(c.country)).length / known.length : .4;
+    const rpm = BASE_RPM * x.mult * (.6 + .9 * rich), total = cs.reduce((t, c) => t + c.week, 0);
+    const typical = mid(cs.map(c => c.week)), fresh = cs.filter(c => c.age <= 60).length;
+    const steady = mid(cs.map(c => c.top?.[0] ? 1 - Math.min(1, c.top[0].views / Math.max(c.week, 1)) : 0));
+    const okShare = cs.length ? cs.filter(c => money(c).level === 'ok').length / cs.length : 0;
+    const share = total ? (cs[0]?.week || 0) / total : 1;
+    const checks = [
+      [fresh >= 3, `${fresh} winner${fresh === 1 ? '' : 's'} started in the last 60 days`],
+      [total * 30 / 7 >= 5e7, `About ${short(total * 30 / 7)} views a month in total`],
+      [cs.length >= 5 && share < .5, cs.length < 5 ? `Only ${cs.length} channel${cs.length === 1 ? '' : 's'} winning so far` : share >= .5 ? 'One channel gets most of the views' : 'Views are shared by several channels'],
+      [steady >= .35, steady >= .35 ? 'Wins don’t rely on one video' : 'Relies on one big hit'],
+      [rpm >= .05, `Pays about ${money$(rpm * 1000)} per million views${rpm >= .05 ? ', above an average Short' : ''}`],
+      [rich >= .4, rich >= .4 ? 'Many winners are in high-paying countries' : 'Most winners are in lower-paying countries'],
+      [true, 'Original content, so no reused content problem'],
+      [true, 'Adult audience, not made for kids'],
+      [x.adsSafe, x.adsSafe ? 'Advertiser-friendly topic' : 'Some topics here can limit ads'],
+      [true, 'Evergreen, not tied to a trend'],
+      [x.make === 'Fully', x.make === 'Fully' ? 'Claude can make all of it' : 'Claude can make most of it, more simply'],
+      [okShare >= .5, cs.length ? `${Math.round(okShare * 100)}% of winners pass the monetization check` : 'No winners to check yet']];
+    const passed = checks.filter(k => k[0]).length;
+    const viral = Math.min(1, Math.max(0, Math.log10(Math.max(typical, 1) / 1e6))) * .6 + Math.min(1, cs.length / 15) * .4;
+    const score = .35 * Math.min(1, rpm / .12) + .25 * viral + .25 * passed / checks.length + .15 * (x.make === 'Fully' ? 1 : .7);
+    return {...x, niche, key: niche, cs, show, rich, rpm, total, typical, fresh, steady, okShare, checks, passed, score};
+  }).filter(x => x.cs.length).sort((a, b) => b.score - a.score);
+}
+function drawPaying() {
+  const all = payNiches(), key = JSON.stringify([all.map(x => [x.key, x.cs.map(c => [c.id, c.week])]), state.last_scan]);
+  if (key === payDrawn) return;
+  payDrawn = key;
+  if (!all.length) { $('paying').innerHTML = `<h1>Nothing to recommend yet</h1><p class="sub">Run a scan first.</p>`; return; }
+  const open = new Set([...$('paying').querySelectorAll('details[open]')].map(d => d.dataset.key)), first = !$('paying').children.length;
+  const a = all.find(x => x.cs.length >= 5) || all[0];
+  const steadyText = s => s >= .55 ? 'Steady views' : s >= .35 ? 'Some big hits' : 'Mostly one big hit';
+  $('paying').innerHTML = `<h1>Make this for money: ${esc(a.name)}</h1>
+    <p class="sub">Every niche here is monetizable under YouTube’s rules when you make the videos yourself, reaches adults, lasts, and can be made by Claude. ${a.cs.length} faceless channels are winning with it right now, and it pays about ${money$(a.rpm * 1000)} per million views. This is a snapshot, so the numbers don’t update.</p>` +
+  all.map((x, i) => `<details class="pick" data-key="${esc(x.key)}" ${first ? (x === a ? 'open' : '') : open.has(x.key) ? 'open' : ''}><summary>
+      <span class="rank">${i + 1}</span><h2>${esc(x.name)}</h2>
+      <div class="stat"><b>${money$(x.rpm * 1000)}</b><small>per 1M views</small></div>
+      <div class="stat"><b>${x.cs.length} channel${x.cs.length === 1 ? '' : 's'}</b><small>over 1M this week</small></div>
+      <div class="stat"><b>${esc(x.make)}</b><small>Claude can make it</small></div>
+      <svg class="chev" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7l5 5 5-5"/></svg></summary>
+    <div class="deep"><div><p class="lead">${esc(x.what)}</p>
+      <h3>Your twist</h3><p>${esc(x.spin)}</p>
+      <h3>${x.passed} of ${x.checks.length} checks passed</h3><ul class="checks">${x.checks.map(([ok, t]) => `<li class="${ok ? '' : 'no'}"><i aria-label="${ok ? 'Passed' : 'Not passed'}">${ok ? '✓' : '✕'}</i>${t}</li>`).join('')}</ul>
+      <h3>First five videos</h3><ol>${x.ideas.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>
+    <div><div class="shots">${x.show.slice(0, 4).filter(c => c.top?.[0]).map(c => `<a class="shot" target="_blank" rel="noopener" href="https://www.youtube.com/shorts/${esc(c.top[0].id)}" aria-label="Watch: ${esc(c.top[0].title)}" title="${esc(c.name)}: ${esc(c.top[0].title)}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(c.top[0].id)}/oardefault.jpg" data-alt="https://i.ytimg.com/vi/${esc(c.top[0].id)}/hqdefault.jpg"><span>${short(c.top[0].views)}</span></a>`).join('')}</div>
+      <p class="winners">Winning now: ${x.show.slice(0, 4).map(c => `<a target="_blank" rel="noopener" href="${esc(c.url)}">${esc(c.name)}</a> ${short(c.week)}`).join(', ')}</p>
+      <h3>${steadyText(x.steady)}, ${x.fresh} of ${x.cs.length} started in the last 60 days</h3><p>${x.steady >= .55 ? 'Views are spread across several Shorts, so it doesn’t rely on one lucky video.' : 'A large share of each channel’s views comes from its best Short, so expect ups and downs.'}</p>
+      <h3>What it could earn</h3><p>About ${money$(x.rpm * 1000)} per million views: 50M views ≈ ${money$(x.rpm * 5e4)}, 1B views ≈ ${money$(x.rpm * 1e6)}. A typical winner here gets ${short(x.typical)} views a week, about ${money$(x.typical * 52 / 12 * x.rpm / 1000)} a month.</p>
+      <h3>How Claude would make it</h3><p>${esc(x.how)} Voice needed: ${esc(x.voice.toLowerCase())}.</p>
+      <h3>Why it’s monetizable</h3><ul class="checks mon">${x.rules.map(t => `<li><i>✓</i>${esc(t)}</li>`).join('')}</ul>
+      <h3>Be careful</h3> <p>${esc(x.careful)}</p>
+      <button class="chip" data-paynic="${esc(x.key)}">See ${x.cs.length === 2 ? 'both' : x.cs.length === 1 ? 'the' : 'all ' + x.cs.length} channel${x.cs.length === 1 ? '' : 's'}</button></div></div></details>`).join('') +
+  `<p class="method"><b>Left out on purpose.</b> ${LEFT_OUT}</p>
+  <p class="method"><b>How the pay estimate works.</b> Shorts pay roughly $0.03–0.10 per 1,000 views. This starts at $0.04 and adjusts it for how much advertisers spend on the topic and for the share of winning channels based in high-paying countries. Your real rate shows in YouTube Studio after a few months.</p>
+  <p class="method"><b>How the ranking works.</b> Pay counts 35%, how viral it is now 25%, the checks 25%, and how much of it Claude can make 15%. The headline pick needs at least 5 winning channels.</p>`;
 }
 
 // ---------- what to make ----------
@@ -612,9 +813,10 @@ function drawPlan() {
   <p class="method"><b>How the ranking works.</b> It looks at how many new channels are winning with a format, what a typical one gets (not the biggest), how new they are, and whether views are spread across videos. Formats that Claude makes less well, or that easily look repetitive, are marked down. It shows what is working now and can’t promise views.</p>`;
 }
 function showTab() {
-  for (const t of ['plan', 'ideas', 'channels', 'money']) $('tab-' + t).setAttribute('aria-selected', tab === t);
-  $('plan').hidden = tab !== 'plan'; $('ideas').hidden = tab !== 'ideas'; $('money').hidden = tab !== 'money';
+  for (const t of ['plan', 'ideas', 'channels', 'paying', 'money']) $('tab-' + t).setAttribute('aria-selected', tab === t);
+  $('plan').hidden = tab !== 'plan'; $('ideas').hidden = tab !== 'ideas'; $('money').hidden = tab !== 'money'; $('paying').hidden = tab !== 'paying';
   if (tab === 'money' && state.channels.length) drawMoney();
+  if (tab === 'paying' && state.channels.length) drawPaying();
   for (const id of ['heads', 'barBox', 'listBox']) $(id).hidden = tab !== 'channels';
 }
 
@@ -646,6 +848,7 @@ function draw(force) {
   if (formats.length && tab === 'plan') drawPlan();
   if (formats.length && tab === 'ideas') drawIdeas();
   if (tab === 'money') drawMoney();
+  if (tab === 'paying') drawPaying();
   const s = state.status, pool = state.channels.filter(passes);
   $('scan').hidden = !s.running;
   $('phase').textContent = s.phase;
@@ -736,6 +939,7 @@ document.onclick = e => {
   else if (d.format !== undefined) { format = d.format; f.niche = ''; if (format) Object.assign(f, DEFAULTS); controls(); tab = 'channels'; showTab(); scrollTo(0, 0); }
   else if (d.key) { drawn = ''; f[d.key] = CONTROLS.find(c => c[0] === d.key)[2].find(o => String(o[0]) === d.val)[0]; keep('filters2', {...f, niche: ''}); controls(); }
   else if (d.niche) f.niche = f.niche === d.niche ? '' : d.niche;
+  else if (d.paynic) { format = ''; Object.assign(f, DEFAULTS, {face: payOnlyFaceless ? 'faceless' : 'any', niche: d.paynic}); controls(); tab = 'channels'; showTab(); scrollTo(0, 0); drawn = ''; }
   else if (b.id === 'widen') { Object.assign(f, {views: 1e6, age: 180}); keep('filters2', {...f, niche: ''}); controls(); drawn = ''; }
   else if (d.ask) return post('/api/judge', {ids: [d.ask]});
   else if (b.id === 'askAll') return post('/api/judge', {ids: unasked()});
@@ -745,6 +949,8 @@ document.onclick = e => {
   draw();
 };
 document.onchange = e => {
+  if (e.target.id === 'payFaceless') { payOnlyFaceless = e.target.checked; payDrawn = ''; return drawPaying(); }
+  if (e.target.id === 'payRisky') { payHideRisky = e.target.checked; payDrawn = ''; return drawPaying(); }
   if (e.target.id === 'ideaFormat') { ideaFormat = e.target.value; ideaCount = 48; return draw(); }
   if (e.target.id === 'ideaSort') { ideaSort = e.target.value; return draw(); }
   if (e.target.id === 'sort') { f.sort = e.target.value; keep('filters2', {...f, niche: ''}); draw(); } };
